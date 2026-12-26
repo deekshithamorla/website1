@@ -1,292 +1,196 @@
+```javascript
+// SAVE AND LOAD DATA
+let tasks = JSON.parse(localStorage.getItem("lifecraftTasks")) || [];
 
-const form = document.getElementById("taskForm");
+let studySessions =
+    JSON.parse(localStorage.getItem("lifecraftStudy")) || [];
 
-const taskList = document.getElementById("taskList");
-
-const message = document.getElementById("message");
-
-
-// Fetch assignments from database
-
-async function loadTasks() {
-
-    try {
-
-        const response = await fetch("/api/tasks");
-
-        if (!response.ok) {
-            throw new Error("Unable to fetch assignments");
-        }
-
-        const tasks = await response.json();
-
-        displayTasks(tasks);
-
-        updateDashboard(tasks);
-
-    } catch (error) {
-
-        message.textContent = error.message;
-
-    }
+function saveTasks() {
+    localStorage.setItem("lifecraftTasks", JSON.stringify(tasks));
 }
 
+function saveStudy() {
+    localStorage.setItem("lifecraftStudy", JSON.stringify(studySessions));
+}
 
-// Display assignments
+// TASK MANAGER
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const task = input.value.trim();
 
-function displayTasks(tasks) {
-
-    taskList.innerHTML = "";
-
-    const filter = document.getElementById("filterTasks").value;
-
-    const filteredTasks = tasks.filter(task => {
-
-        if (filter === "Pending") {
-            return !task.completed;
-        }
-
-        if (filter === "Completed") {
-            return Boolean(task.completed);
-        }
-
-        return true;
-
-    });
-
-
-    if (filteredTasks.length === 0) {
-
-        taskList.innerHTML =
-            '<p class="empty">No assignments found.</p>';
-
+    if (!task) {
+        alert("Please enter a task!");
         return;
-
     }
 
+    tasks.push({
+        id: Date.now() + Math.random(),
+        text: task
+    });
 
-    filteredTasks.forEach(task => {
+    saveTasks();
+    input.value = "";
+    renderTasks();
+}
 
-        const div = document.createElement("div");
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
 
-        div.className = task.completed ? "task done" : "task";
+    tasks.forEach(task => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        const button = document.createElement("button");
 
+        span.textContent = "🌟 " + task.text;
+        button.textContent = "Done ✓";
 
-        const info = document.createElement("div");
-
-        info.className = "task-info";
-
-
-        const title = document.createElement("h3");
-
-        title.textContent = task.title;
-
-
-        const details = document.createElement("p");
-
-        details.textContent =
-            task.subject + " | Due: " +
-            task.due_date + " | Priority: " +
-            task.priority;
-
-
-        info.append(title, details);
-
-
-        const actions = document.createElement("div");
-
-        actions.className = "task-actions";
-
-
-        const completeButton = document.createElement("button");
-
-        completeButton.textContent =
-            task.completed ? "Undo" : "Complete";
-
-        completeButton.onclick = () => {
-
-            updateTask(task.id, !Boolean(task.completed));
-
+        button.onclick = function() {
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+            renderTasks();
         };
 
+        li.append(span, button);
+        list.appendChild(li);
+    });
+}
+
+// STUDY PLANNER
+function addStudySession() {
+    const subject = document.getElementById("subject").value;
+    const topic = document.getElementById("topic").value.trim();
+    const date = document.getElementById("studyDate").value;
+    const time = document.getElementById("studyTime").value;
+
+    if (!subject || !topic || !date || !time) {
+        alert("Please fill in all study session details!");
+        return;
+    }
+
+    studySessions.push({
+        id: Date.now() + Math.random(),
+        subject: subject,
+        topic: topic,
+        date: date,
+        time: time,
+        completed: false
+    });
+
+    saveStudy();
+
+    document.getElementById("subject").value = "";
+    document.getElementById("topic").value = "";
+    document.getElementById("studyDate").value = "";
+    document.getElementById("studyTime").value = "";
+
+    renderStudySessions();
+}
+
+function renderStudySessions() {
+    const list = document.getElementById("studyList");
+    list.innerHTML = "";
+
+    if (studySessions.length === 0) {
+        list.innerHTML =
+            '<p class="empty">No study sessions yet. Add one above!</p>';
+    }
+
+    studySessions.sort((a, b) => {
+        return (a.date + a.time).localeCompare(b.date + b.time);
+    });
+
+    studySessions.forEach(session => {
+        const item = document.createElement("div");
+
+        item.className = "study-item";
+
+        if (session.completed) {
+            item.classList.add("completed");
+        }
+
+        const title = document.createElement("h4");
+        title.textContent = "📚 " + session.subject;
+
+        const topic = document.createElement("p");
+        topic.textContent = "📝 Topic: " + session.topic;
+
+        const date = document.createElement("p");
+        date.textContent = "📅 Date: " + session.date;
+
+        const time = document.createElement("p");
+        time.textContent = "⏰ Time: " + session.time;
+
+        const status = document.createElement("p");
+        status.textContent = session.completed
+            ? "✅ Completed"
+            : "⏳ Not completed";
+
+        const doneButton = document.createElement("button");
+        doneButton.className = "done-btn";
+        doneButton.textContent = session.completed
+            ? "Undo"
+            : "Mark Complete";
+
+        doneButton.onclick = function() {
+            session.completed = !session.completed;
+            saveStudy();
+            renderStudySessions();
+        };
 
         const deleteButton = document.createElement("button");
-
+        deleteButton.className = "delete-btn";
         deleteButton.textContent = "Delete";
 
-        deleteButton.className = "delete";
+        deleteButton.onclick = function() {
+            if (confirm("Delete this study session?")) {
+                studySessions = studySessions.filter(
+                    s => s.id !== session.id
+                );
 
-        deleteButton.onclick = () => {
-
-            deleteTask(task.id);
-
+                saveStudy();
+                renderStudySessions();
+            }
         };
 
+        item.append(
+            title,
+            topic,
+            date,
+            time,
+            status,
+            doneButton,
+            deleteButton
+        );
 
-        actions.append(completeButton, deleteButton);
-
-        div.append(info, actions);
-
-        taskList.appendChild(div);
-
+        list.appendChild(item);
     });
 
+    updateStats();
 }
 
+// PROGRESS DASHBOARD
+function updateStats() {
+    const total = studySessions.length;
 
-// Update dashboard counts
+    const completed = studySessions.filter(
+        session => session.completed
+    ).length;
 
-function updateDashboard(tasks) {
+    const percentage = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
 
-    document.getElementById("totalTasks").textContent =
-        tasks.length;
+    document.getElementById("totalSessions").textContent = total;
 
-    document.getElementById("pendingTasks").textContent =
-        tasks.filter(task => !task.completed).length;
+    document.getElementById("completedSessions").textContent =
+        completed;
 
-    document.getElementById("completedTasks").textContent =
-        tasks.filter(task => Boolean(task.completed)).length;
-
+    document.getElementById("progress").textContent =
+        percentage + "%";
 }
 
-
-// Add new assignment
-
-form.addEventListener("submit", async function(event) {
-
-    event.preventDefault();
-
-
-    const task = {
-
-        title: document.getElementById("taskTitle").value.trim(),
-
-        subject: document.getElementById("subject").value.trim(),
-
-        dueDate: document.getElementById("dueDate").value,
-
-        priority: document.getElementById("priority").value
-
-    };
-
-
-    try {
-
-        const response = await fetch("/api/tasks", {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify(task)
-
-        });
-
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.error || "Unable to add assignment");
-        }
-
-
-        form.reset();
-
-        message.textContent = "Assignment added successfully!";
-
-        await loadTasks();
-
-    } catch (error) {
-
-        message.textContent = error.message;
-
-    }
-
-});
-
-
-// Complete or undo assignment
-
-async function updateTask(id, completed) {
-
-    try {
-
-        const response = await fetch("/api/tasks/" + id, {
-
-            method: "PUT",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                completed: completed
-            })
-
-        });
-
-
-        if (!response.ok) {
-            throw new Error("Unable to update assignment");
-        }
-
-        await loadTasks();
-
-    } catch (error) {
-
-        message.textContent = error.message;
-
-    }
-
-}
-
-
-// Delete assignment
-
-async function deleteTask(id) {
-
-    if (!confirm("Are you sure you want to delete this assignment?")) {
-        return;
-    }
-
-
-    try {
-
-        const response = await fetch("/api/tasks/" + id, {
-
-            method: "DELETE"
-
-        });
-
-
-        if (!response.ok) {
-            throw new Error("Unable to delete assignment");
-        }
-
-
-        message.textContent = "Assignment deleted successfully!";
-
-        await loadTasks();
-
-    } catch (error) {
-
-        message.textContent = error.message;
-
-    }
-
-}
-
-
-// Filter assignments
-
-document.getElementById("filterTasks").addEventListener(
-    "change",
-    loadTasks
-);
-
-
-// Load assignments when page opens
-
-loadTasks();
+// LOAD SAVED DATA WHEN WEBSITE OPENS
+renderTasks();
+renderStudySessions();
+```
