@@ -2,141 +2,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIFECRAFT | Build Your Best Life</title>
-
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    background: #f5f0ff;
-    color: #30234b;
-}
-
-header {
-    background: #7046b8;
-    color: white;
-    padding: 22px 7%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-header h1 {
-    font-size: 28px;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    margin-left: 18px;
-}
-
-.hero {
-    text-align: center;
-    padding: 75px 20px;
-    background: linear-gradient(135deg,#7046b8,#b28ae8);
-    color: white;
-}
-
-.hero h2 {
-    font-size: 40px;
-    margin-bottom: 15px;
-}
-
-.hero p {
-    font-size: 18px;
-}
-
-.container {
-    padding: 40px 7%;
-}
-
-.container h2 {
-    margin-bottom: 25px;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
-    gap: 20px;
-}
-
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    box-shadow: 0 4px 15px #ddd;
-}
-
-.card h3 {
-    margin: 12px 0;
-}
-
-.card button, .add button {
-    background: #7046b8;
-    color: white;
-    border: none;
-    padding: 11px 18px;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.add {
-    margin-top: 35px;
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-}
-
-input {
-    padding: 12px;
-    width: 70%;
-    max-width: 400px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    margin: 12px 5px 12px 0;
-}
-
-#taskList {
-    margin-top: 20px;
-    list-style: none;
-}
-
-#taskList li {
-    background: #f5f0ff;
-    padding: 12px;
-    margin: 8px 0;
-    border-radius: 8px;
-}
-
-footer {
-    background: #30234b;
-    color: white;
-    text-align: center;
-    padding: 25px;
-    margin-top: 40px;
-}
-
-@media(max-width:600px) {
-    header {
-        gap: 15px;
-    }
-    nav a {
-        margin: 0 8px 0 0;
-    }
-    .hero h2 {
-        font-size: 30px;
-    }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIFECRAFT - Study Planner</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
@@ -145,96 +14,102 @@ footer {
     <h1>💜 LIFECRAFT</h1>
     <nav>
         <a href="#home">Home</a>
-        <a href="#features">Features</a>
-        <a href="#tasks">My Tasks</a>
+        <a href="#tasks">Tasks</a>
+        <a href="#study">Study Planner</a>
     </nav>
 </header>
 
 <section class="hero" id="home">
-    <h2>Design Your Life. ✨</h2>
-    <p>Plan better, dream bigger and make every day count.</p>
+    <h2>Design Your Life ✨</h2>
+    <p>Study smart, stay organized and achieve your goals!</p>
 </section>
 
-<section class="container" id="features">
-    <h2>🌸 Your Life Dashboard</h2>
-
-    <div class="cards">
-
-        <div class="card">
-            <h3>📚 Study Planner</h3>
-            <p>Organize your study sessions and learning goals.</p>
-        </div>
-
-        <div class="card">
-            <h3>🎯 Daily Goals</h3>
-            <p>Keep track of your daily achievements.</p>
-        </div>
-
-        <div class="card">
-            <h3>📝 Notes</h3>
-            <p>Keep your important ideas in one place.</p>
-        </div>
-
-        <div class="card">
-            <h3>⏰ Reminders</h3>
-            <p>Remember your important activities.</p>
-        </div>
-
-    </div>
-</section>
-
+<!-- TASK SECTION -->
 <section class="container" id="tasks">
-    <h2>✅ My To-Do List</h2>
+    <h2>✅ My Tasks</h2>
 
-    <div class="add">
-        <h3>Add a new task</h3>
-
-        <input type="text" id="taskInput"
-        placeholder="Enter your task...">
-
+    <div class="panel">
+        <input id="taskInput" type="text"
+            placeholder="Enter a task...">
         <button onclick="addTask()">Add Task +</button>
-
         <ul id="taskList"></ul>
     </div>
 </section>
 
+<!-- STUDY PLANNER -->
+<section class="container" id="study">
+
+    <h2>📚 My Study Planner</h2>
+    <p class="subtitle">Plan your learning journey!</p>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <span>📖</span>
+            <h3 id="totalSessions">0</h3>
+            <p>Total Sessions</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🎯</span>
+            <h3 id="completedSessions">0</h3>
+            <p>Completed</p>
+        </div>
+
+        <div class="stat-card">
+            <span>⭐</span>
+            <h3 id="progress">0%</h3>
+            <p>Progress</p>
+        </div>
+
+    </div>
+
+    <div class="panel study-form">
+
+        <h3>➕ Add a Study Session</h3>
+
+        <label for="subject">Subject</label>
+        <select id="subject">
+            <option value="">Choose a subject</option>
+            <option>Mathematics</option>
+            <option>Science</option>
+            <option>English</option>
+            <option>Social Studies</option>
+            <option>Computer Science</option>
+            <option>Other</option>
+        </select>
+
+        <label for="topic">Topic to Study</label>
+        <input type="text" id="topic"
+            placeholder="Example: Algebra">
+
+        <label for="studyDate">Study Date</label>
+        <input type="date" id="studyDate">
+
+        <label for="studyTime">Study Time</label>
+        <input type="time" id="studyTime">
+
+        <button onclick="addStudySession()">
+            Add Study Session +
+        </button>
+
+    </div>
+
+    <div class="panel">
+        <h3>📅 My Study Schedule</h3>
+        <div id="studyList">
+            <p class="empty">No study sessions yet. Add one above!</p>
+        </div>
+    </div>
+
+</section>
+
 <footer>
-    <p>💜 LIFECRAFT — Create the life you love.</p>
-    <p>Made with passion ✨</p>
+    <h3>💜 LIFECRAFT</h3>
+    <p>Create the life you love.</p>
 </footer>
 
-<script>
-function addTask() {
-    let input = document.getElementById("taskInput");
-    let task = input.value.trim();
-
-    if (task === "") {
-        alert("Please enter a task!");
-        return;
-    }
-
-    let li = document.createElement("li");
-    li.textContent = "🌟 " + task + " ";
-
-    let btn = document.createElement("button");
-    btn.textContent = "Done ✓";
-
-    btn.style.marginLeft = "10px";
-    btn.style.border = "none";
-    btn.style.padding = "6px";
-    btn.style.cursor = "pointer";
-    btn.style.borderRadius = "5px";
-
-    btn.onclick = function() {
-        li.remove();
-    };
-
-    li.appendChild(btn);
-    document.getElementById("taskList").appendChild(li);
-
-    input.value = "";
-}
-</script>
+<script src="script.js"></script>
 
 </body>
 </html>
